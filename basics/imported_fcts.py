@@ -14,6 +14,21 @@ coord_DAQ = Geodetic(latitude=40.99434, longitude=93.94177, height=1262)
 
 coord_origin = coord_DAQ
 
+# Position of parameters in the files
+# In Rec_coinctable:
+pos_time = 2
+pos_peak_trace = 3
+# In Recons_param_table:
+pos_phi = 2
+pos_theta = 3
+pos_PWF_error = 4
+pos_chi2_PWF = 5
+pos_chi2_SWF = 6
+pos_eV_eB = 7
+pos_eV_k = 8
+pos_time_pulse = 9
+
+
 """
 The values of the Geomagnetic field are taken on the following site :
 https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml#igrfwmm
@@ -105,7 +120,7 @@ def time_of_coinc(rec
     Output :
         list of time arrival for each event
     """
-    return get_unique_param(rec, 2)
+    return get_unique_param(rec, pos_time)
 
 def polar_coord_of_coinc(param_recons
                   ) :
@@ -115,8 +130,8 @@ def polar_coord_of_coinc(param_recons
     Output :
         list of time arrival for each event
     """
-    phi_coinc = get_unique_param(param_recons, 2)
-    theta_coinc = get_unique_param(param_recons, 3)
+    phi_coinc = get_unique_param(param_recons, pos_phi)
+    theta_coinc = get_unique_param(param_recons, pos_theta)
     return phi_coinc, theta_coinc
 
 def chi2_SWF(param_recons
@@ -127,7 +142,8 @@ def chi2_SWF(param_recons
     Output :
         list of chi2 of SWF reconstruction for each event
     """
-    return get_unique_param(param_recons, 6)
+    return get_unique_param(param_recons, pos_chi2_SWF)
+
 
 def pass_matrix_eventsyst(theta_pred,
                         phi_pred,
@@ -152,6 +168,7 @@ def pass_matrix_eventsyst(theta_pred,
     for i in range(np.shape(new_coord)[0]) :
         new_coord[i] = np.matmul(Q, coord_translated[i])
     return(new_coord)
+
 
 def point_isin_cone(cone_angle,
                     coord_point_test

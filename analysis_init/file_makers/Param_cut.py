@@ -17,28 +17,29 @@ from PWF_reconstruction.utils import create_times
 import sys
 # sys.path.append('/pbs/home/j/jlavoisier/')
 
-from basics.imported_fcts import sigma_time_antennas, B_geo_dict, polar_scalar_product, c_light
+from basics.imported_fcts import sigma_time_antennas, B_geo_dict, polar_scalar_product, c_light, pos_time
 
-
-def time_of_coinc(rec
-                  ) :
-    """
-    Entry :
-        rec : array created by the GP13_T3_offline script
-    Output :
-        list of time arrival for each event
-    """
-    nb_coinc = len(np.unique(rec[:,1]))
-    time_of_arrival = np.zeros(nb_coinc)
-
-    for i in range(nb_coinc) :
-        lst_event = rec[rec[:,1] == i]
-        time_of_arrival[i] = lst_event[0, 2]
-    
-    return time_of_arrival
 
 def param_write(fpath) :
-    # The code is optimized for fpath reaching the repertory created by GP13_UD_T3_offline.py.
+    """
+    Main function of the script
+    Entry :
+        fpath : path to the directory containing the files created by the Extract_CD or Extract_UD script
+    Output :
+        creates a file Recons_param_table.txt in the same directory, containing for each event :
+        - LineNumber : number of the line in the Rec_coinctable file
+        - EventID : identification number of the event (same as in Rec_coinctable)
+        - PWF_phi : azimuthal angle reconstructed by the PWF method (in radians)
+        - PWF_theta : zenith angle reconstructed by the PWF method (in radians)
+        - PWF_error : angular error of the PWF reconstruction (in radians)
+        - chi2 : chi2 of the PWF reconstruction
+        - chi2_SWF : chi2 of the SWF reconstruction
+        - e_V.e_B : median of the scalar product between the electric field vector and the  geomagnetic field vector, for all antennas that detected the event
+        - k.e_V : median of the scalar product between the arrival direction and the electric field vector, for all antennas that detected the event
+        - time_pulse : median of the time duration of the pulse, for all antennas that detected the event (in nanoseconds)
+    """
+
+    # The code is optimized for fpath reaching the repertory created by Extract_*.py.
     fname = fpath.split('/')[-1]
     date = fname.split('_')[1] + '_' + fname.split('_')[2]
     year = date[0:4]
@@ -118,7 +119,7 @@ def param_write(fpath) :
 
         info = rec_coinc[rec_coinc[:,1]==list_nb_coinc[i]]
         x_ants = coord_ants[np.int32(info[:,0])][:,1:]
-        t_ants = info[:,2]
+        t_ants = info[:,pos_time]
         theta, phi = PWF_semianalytical(x_ants, t_ants)
 
 # ----------------------------- Constructing the error of the PWF reconstruction ------------------------

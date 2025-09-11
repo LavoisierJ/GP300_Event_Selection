@@ -11,7 +11,7 @@ import sys
 import sys
 # sys.path.append('/pbs/home/j/jlavoisier/')
 
-from basics.imported_fcts import time_of_coinc, polar_coord_of_coinc, chi2_SWF
+from basics.imported_fcts import time_of_coinc, polar_coord_of_coinc, chi2_SWF, pos_eV_eB
 import basics.cut_parameters as cut_params
 
 """
@@ -33,7 +33,15 @@ cuts_param_str = np.array([f'{cut_params.theta_min*180/np.pi:.1f} deg - {cut_par
                            f'chi2 max cut = {cut_params.chi2_max_cut}'])
 
 def cut_apply(fpath) :
-    # The code is optimized for fpath reaching the repertory created by GP13_UD_T3_offline.py.
+    """
+    Main function of the script
+    Entry :
+        fpath : path to the directory containing the files created by the Param_cut script
+    Output :
+        creates two files in the same directory :
+        - List_events_passing_all_cuts.txt : list of events passing all cuts, with some of their parameters
+        - Cuts_passed.txt : boolean table indicating which event passed which cut
+    """
     fname = fpath.split('/')[-1]
     # date = fname.split('_')[0] + '_' + fname.split('_')[1]
     # year = date[0:4]
@@ -94,7 +102,7 @@ def cut_apply(fpath) :
         list_eV_eB = np.array([]) # list containing the scalar product between e_V and B_geo for each event
 
         for i in range(nb_coinc) : # loop over all coincidence events
-            polar_event_i = cut_param[cut_param[:,1] == i][:,7]
+            polar_event_i = cut_param[cut_param[:,1] == i][:,pos_eV_eB]
             med_polar = np.median(np.abs(polar_event_i[polar_event_i != 2])) # we take the median of the polarization of the antennas that detected the event (we ignore the antennas that did not detect anything, which have polarization = 2)
             list_eV_eB = np.append(list_eV_eB, med_polar)
         
