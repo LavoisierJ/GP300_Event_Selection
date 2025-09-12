@@ -11,12 +11,10 @@ import numpy as np
 import os
 import sys
 from scipy.signal import hilbert
+import datetime
 
-# sys.path.append("/pbs/home/j/jlavoisier/grand")
-# import glob
-# from scipy.fft import rfftfreq, rfft, irfft
 from grand import ECEF, Geodetic, GRANDCS, LTP
-from GP13_UD_T3_offline import get_DU_coord, safe_substraction
+from basics.imported_fcts import get_DU_coord
 
 coord_1078 = Geodetic(latitude=40.99368437530295, longitude=93.95411072589444, height=1205.9284000000027)
 coord_DAQ = Geodetic(latitude=40.99434, longitude=93.94177, height=1262)
@@ -24,7 +22,6 @@ coord_DAQ = Geodetic(latitude=40.99434, longitude=93.94177, height=1262)
 coord_origin = coord_DAQ
 
 def extract_CD(fpath) :
-    # fpath = '/sps/grand/data/gp13/GrandRoot/2024/11/GP13_20241102_154337_RUN127_MD_RAW_ChanXYZ_20dB_GP80_35DUs_10s_001.root'
 
     fname = fpath.split('/')[-1]
     date = fname.split('_')[1] + '_' + fname.split('_')[2]
@@ -33,6 +30,7 @@ def extract_CD(fpath) :
     # RUN = fname.split('_')[3]
     # RUN_part = fname.split('-')[-1]
 
+    # CHANGE THE OUTPUT PATH ACCORDING TO YOUR NEEDS
     out_path = "/sps/grand/jlavoisier/output/data_treatment/" + year + '/' + month + '/' + fname + '/'
 
     file_GP65_CD = rt.DataFile(fpath)
@@ -43,7 +41,6 @@ def extract_CD(fpath) :
     nb_ant_really = np.zeros(n_event, dtype=int)
 
     # Parameters for CD
-    timewindow_ns = 5e3 # the coincidence timewindow, [ns]
     nb_min_DU = 5 # the minimum number of DUs in a coincidence
 
     for i in range(n_event) :
@@ -171,12 +168,8 @@ def extract_CD(fpath) :
                             channel = 'X'
                             j_channel = 1
                         index_peak = np.argmax(list_traces[event_begin + j,j_channel,:])
-                        time_peak = index_peak * 2 # ns
-                        # Use ChY as the peak amplitude
-                        # prends le pic sur la position du max en channel 0 mais au channel Y
+                        # Use triggered Channel as the peak amplitude
                         amp_peak = list_traces[event_begin + j,j_channel,:][index_peak]
-                        # amp_peak = 1
-                        # f.write(f"{n} {i_event} {second_with_nano[du_mask][mask_time_coincidence][i]:.9f} {amp_peak}\n") # LineNumber, EventID, TriggerTime, PeakAmplitude
                         # Use the first triggered DU as the time origin
                         f.write(f"{n_UD} {i} {list_time0[event_begin + j]:.9f} {amp_peak}\n") # LineNumber, EventID, TriggerTime, PeakAmplitude
                         # Coordinates in meter

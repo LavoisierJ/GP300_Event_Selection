@@ -1,6 +1,5 @@
 import subprocess
 import sys
-sys.path.append('/pbs/home/j/jlavoisier/proceeding_data')
 
 from analysis_init.file_makers.Extract_CD import extract_CD
 from analysis_init.file_makers.Extract_UD import extract_UD
@@ -10,6 +9,7 @@ from analysis_init.file_makers.Event_plots import plots_event
 
 fpath = sys.argv[1]
 
+# CHANGE THIS PATH TO YOUR OWN OUTPUT DIRECTORY
 output_repertory = "/sps/grand/jlavoisier/output/data_treatment"
 
 if "CD" in fpath :
@@ -42,20 +42,18 @@ elif "MD" in fpath :
 
 # -------------------------------- Run SWF first -----------------------------------------
 
+# CHANGE TO THE PATH OF YOUR PTREND RECONSTRUCTION
 subprocess.run(["python", "/pbs/home/j/jlavoisier/Reconstruction/PTREND/recons.py", "0", out_path])
 subprocess.run(["python", "/pbs/home/j/jlavoisier/Reconstruction/PTREND/recons.py", "1", out_path])
 
 # -------------------------------- Then run the cuts -----------------------------------------
 
-# subprocess.run(["python", "/pbs/home/j/jlavoisier/proceeding_data/analysis_init/file_makers/Param_cut.py", out_path])
 param_write(out_path)
 
 # -------------------------------- Finally launch the treatment -----------------------------------------
 
-# subprocess.run(["python", "/pbs/home/j/jlavoisier/proceeding_data/analysis_init/file_makers/Cut_apply.py", out_path])
 cut_apply(out_path)
 
 # -------------------------------- For the left events, launch plots -----------------------------------------
 
-# subprocess.run(["python", "/pbs/home/j/jlavoisier/proceeding_data/analysis_init/file_makers/Event_plots.py", out_path])
 plots_event(out_path)

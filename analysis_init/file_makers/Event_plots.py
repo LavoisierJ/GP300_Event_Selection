@@ -1,23 +1,10 @@
 # from grand.grandlib_classes.grandlib_classes import *
 import grand.dataio.root_trees as rt
 import numpy as np
-import matplotlib.pyplot as plt
 from glob import glob
+import sys
 import os.path
-import matplotlib as mpl
-import warnings
-import sys
-import subprocess
-# from scipy.fft import rfftfreq, rfft, irfft
-# from grand import ECEF, Geodetic, GRANDCS, LTP
 
-from PWF_reconstruction.recons_PWF import PWF_semianalytical, cov_matrix, angular_error
-from PWF_reconstruction.utils import create_times
-
-import sys
-sys.path.append('/pbs/home/j/jlavoisier/proceeding_data/')
-
-# from basics.imported_fcts import sigma_time_antennas, B_geo_dict, polar_scalar_product, c_light
 from basics.save_figs import direction_arrival, polar_distrib, trace_freq, trace_zoom, footprint, delay_plots_SWF
 import basics.cut_parameters as cut_params
 
@@ -87,7 +74,7 @@ def plots_event(fpath) :
 
         root_index = int(list_index_event_root[outlier_view])
 
-
+        # CHANGE THE OUTPUT PATH ACCORDING TO YOUR NEEDS
         out_fig_path = f'/sps/grand/jlavoisier/output/data_treatment/fig/{year}/{month}/{fname}/{root_index}'
         os.makedirs(out_fig_path, exist_ok=True)
 
@@ -152,6 +139,7 @@ def plots_event(fpath) :
 
         # ------ Footprint
         
+        # CHANGE THE PATH TO YOUR ANTENNA COORDINATES
         list_antennas_xyz = np.loadtxt(f'/sps/grand/jlavoisier/output/GP13_T3_offline/{year}/{month}/list_antennas_GP80_xyz_origin_DAQ_{year}{month}.txt')
 
         footprint(out_fig_path,

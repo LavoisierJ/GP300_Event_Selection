@@ -3,50 +3,42 @@
 year=2025
 month=01
 
-# Chemin vers le répertoire contenant les fichiers
+# Path to the directory containing the files
 dir_path="/sps/grand/jlavoisier/output/data_treatment/$year/$month"
 
-# Répertoire pour les fichiers out de sortie des jobs SLURM
+# Directory for the output .out files of the SLURM jobs
 output_dir_out="/sps/grand/jlavoisier/output/data_treatment/$year/$month/out_Param_and_cut_treatment"
 mkdir -p "$output_dir_out"
 
-# Vérifie si le répertoire existe
+# If the directory does not exist, exit the script
 if [ ! -d "$dir_path" ]; then
     echo "Le répertoire $dir_path n'existe pas."
     exit 1
 fi
 
-# Liste tous les fichiers dans le répertoire '03'
+# List all files in the 'month' directory
 listeoffiles=$(ls "$dir_path")
 
-# Boucle sur chaque fichier dans la liste
+# Loop over each file in the list
 for file in $listeoffiles
 do
-    # # Extraire la date du nom du fichier (format: année+mois+jour)
-    # date_str=$(echo "$file" | grep -oE '[0-9]{8}')
-
-    # # Vérifier si la date est dans le format attendu
-    # if [[ "$date_str" =~ ^[0-9]{8}$ ]]; then
-    #     # Convertir la date en format comparable (AAAAMMJJ)
-    #     file_date=$(date -d "${date_str:0:4}-${date_str:4:2}-${date_str:6:2}" +%Y%m%d)
-
-        # Imprimer le nom du fichier en cours de traitement
+        # Printname of the file being processed
         echo "Traitement du fichier : $file"
         
-        # Construire le chemin complet du fichier
+        # Build the full path of the file
         full_path="$dir_path/$file"
 
-        # Crée un nouveau fichier de script SLURM
+        # Create a new SLURM script file
         echo "#!/bin/bash" > "treat_${file}.bash"
         echo "#SBATCH -t 0-10:00 -n 1 --mem 2G" >> "treat_${file}.bash"
         echo "#SBATCH -o $output_dir_out/%j_${file}.out" >> "treat_${file}.bash"
         # echo "#SBATCH -e $output_dir_err/%j_${file}.err" >> "treat_${file}.bash"
         echo "python /pbs/home/j/jlavoisier/proceeding_data/analysis_init/treatment_launchers/Param_and_cut_treatment.py $full_path" >> "treat_${file}.bash"
 
-        # Soumet le script à SLURM
+        # Submit the script to SLURM
         sbatch "treat_${file}.bash"
 
-        # Supprime le fichier de script après soumission (optionnel)
+        # Delete the script file after submission (optional)
         rm "treat_${file}.bash"
 
     # fi

@@ -42,3 +42,10 @@ All `.py` codes create text files where they extract the inormation needed for t
 Those programs are built to automaticaly apply the different steps to a file, or a list of files.
 - `Full_file_treatment`: treatement from `Extract_*.py` to `Event_plots.py`; for `.py`, applies to one file; for`.sh`, applies to a list of files
 - `Param_and_cut_treatment`: treatment from `Param_cut.py` to `Event_plots.py`; for `.py`, applies to one file; for`.sh`, applies to a list of files
+
+### What to change
+
+You will have to change some outputs paths in the files. It includes:
+- `Extract_UD.py`, line 80
+- `Extract_CD.py`, line 34
+- `Event_plots.py`, line 78

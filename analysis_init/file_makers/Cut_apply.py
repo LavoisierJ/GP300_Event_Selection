@@ -1,15 +1,5 @@
-import grand.dataio.root_trees as rt
 import numpy as np
-import matplotlib.pyplot as plt
-from glob import glob
-import os.path
-import matplotlib as mpl
-import warnings
 import sys
-
-
-import sys
-# sys.path.append('/pbs/home/j/jlavoisier/')
 
 from basics.imported_fcts import time_of_coinc, polar_coord_of_coinc, chi2_SWF, pos_eV_eB
 import basics.cut_parameters as cut_params
@@ -43,11 +33,6 @@ def cut_apply(fpath) :
         - Cuts_passed.txt : boolean table indicating which event passed which cut
     """
     fname = fpath.split('/')[-1]
-    # date = fname.split('_')[0] + '_' + fname.split('_')[1]
-    # year = date[0:4]
-    # month = date[4:6]
-    # RUN_number = fname.split('_')[3]
-    # RUN_part = fname.split('_')[4]
 
     print(fname)
 

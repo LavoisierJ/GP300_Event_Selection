@@ -1,21 +1,10 @@
-# from grand.grandlib_classes.grandlib_classes import *
 import grand.dataio.root_trees as rt
 import numpy as np
-import matplotlib.pyplot as plt
 from glob import glob
-import os.path
-import matplotlib as mpl
-import warnings
 import sys
-import subprocess
-# from scipy.fft import rfftfreq, rfft, irfft
-# from grand import ECEF, Geodetic, GRANDCS, LTP
 
 from PWF_reconstruction.recons_PWF import PWF_semianalytical, cov_matrix, angular_error
 from PWF_reconstruction.utils import create_times
-
-import sys
-# sys.path.append('/pbs/home/j/jlavoisier/')
 
 from basics.imported_fcts import sigma_time_antennas, B_geo_dict, polar_scalar_product, c_light, pos_time
 
@@ -44,9 +33,6 @@ def param_write(fpath) :
     date = fname.split('_')[1] + '_' + fname.split('_')[2]
     year = date[0:4]
     month = date[4:6]
-    
-    # RUN_number = fname.split('_')[3]
-    # RUN_part = fname.split('_')[4]
     print(fname)
 
     # -------------------------------- Run CD analysis -----------------------------------------
@@ -86,7 +72,7 @@ def param_write(fpath) :
     nb_coinc = len(list_nb_coinc)
 
     n_event = file_CD.tadc.get_number_of_entries()
-    print("Nombre de coincidences : ", n_event)
+    print("Number of entries : ", n_event)
 
     print(counts)
 
@@ -140,7 +126,6 @@ def param_write(fpath) :
             list_err_PWF = np.append(list_err_PWF, err)
             theta_coinc = np.append(theta_coinc, theta)
             phi_coinc = np.append(phi_coinc, phi)
-            k = np.array([-np.sin(theta)*np.cos(phi), -np.sin(theta)*np.sin(phi), -np.cos(theta)]) # reconstructing the arrival vector in the direct basis (+N,+W,+Z)
         except :
             theta = np.pi
             phi = 0
@@ -198,7 +183,6 @@ def param_write(fpath) :
 # ----------------------------- Getting the traces and measuring e_V . e_B and k . e_V ------------------------
 
         # with CD data, all information on an event is contained in a single entry
-        # entry_nb = np.int32(DU_id[np.sum(counts[:i]),4])
         file_CD.tadc.get_entry(entry_nb[0])
         print(file_CD.tadc.du_id)
         for j in range(np.int32(counts[i])) : # loop over all the triggered antennas
@@ -242,16 +226,11 @@ def param_write(fpath) :
 
     
     with open(f'{fpath}/Recons_param_table.txt', 'w') as f :
-        # f.write("# LineNumber EventID PWF_phi PWF_theta PWF_error e_V.e_B k.e_B time_pulse\n")
+        f.write("# LineNumber -- EventID -- PWF_phi -- PWF_theta -- PWF_error -- e_V.e_B -- k.e_V -- time_pulse\n")
         for i in range(len(rec_coinc[:,0])) :
             id_coinc = np.int32(rec_coinc[i,1]) # coincidence event identification number
             f.write(f"{i} {id_coinc} {phi_coinc[id_coinc]} {theta_coinc[id_coinc]} {list_err_PWF[id_coinc]} {chi2_run[id_coinc]} {chi2_SWF_run[id_coinc]} {list_eV_eB[i]} {list_k_eV[i]} {time_pulse_event[i]}\n") # LineNumber, EventID, PWF phi, PWF theta, PWF error, chi2, chi2_SWF, e_V.e_B, k.e_B, time of pulse in ns
 
-    # print('len(rec[:,0]) = ', len(rec_coinc[:,0]))
-    # print('len(rec[:,1]) = ', len(np.unique(rec_coinc[:,1])))
-    # print('len(eV_eB) = ', len(list_eV_eB))
-    # print('len(phi) = ', len(phi_coinc))
-    # print('len(err_PWF) = ', len(list_err_PWF))
 
 
 if __name__ == "__main__":

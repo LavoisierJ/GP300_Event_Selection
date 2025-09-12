@@ -5,11 +5,8 @@ import numpy as np
 import os
 import sys
 from scipy.signal import hilbert
+import datetime
 
-# sys.path.append("/pbs/home/j/jlavoisier/grand")
-# import glob
-# from scipy.fft import rfftfreq, rfft, irfft
-from grand import ECEF, Geodetic, GRANDCS, LTP
 from basics.imported_fcts import get_DU_coord, coord_DAQ
 
 
@@ -41,7 +38,6 @@ def grand_T3_trigger(arr_time_sorted, du_id, width, nDU):
     i = 0
     t = arr_time_sorted[0] + width
     while t < arr_time_sorted[-1]:
-        # crée un tableau de booléens en comparant la distance entre le temps 0 (arr_time_sorted[i]) et  +/- width
         mask_coin = np.abs(safe_substraction(arr_time_sorted, t)) <= width
         list_du_id_triggered = du_id[mask_coin]
         if len(list_du_id_triggered) != len(np.unique(list_du_id_triggered)):
@@ -61,7 +57,6 @@ def grand_T3_trigger(arr_time_sorted, du_id, width, nDU):
             mask_t_next = arr_time_sorted > (t + width)
             if np.sum(mask_t_next):
                 i = arr_index[mask_t_next][0]
-                # RAISON QU'IL TRIE : passer au-delà de la fenêtre de coincidence testée, pour démarrer directement sur une autre
                 t = arr_time_sorted[i] + width
             else:
                 # the end of the file, exit
@@ -76,14 +71,12 @@ def grand_T3_trigger(arr_time_sorted, du_id, width, nDU):
 def extract_UD(fpath) :
     timewindow_ns = 5e3 # the coincidence timewindow, [ns]
 
-    # fname = "data/GP13_UD/GP13_20240613_164741_RUN127_UD_RAW_ChanXYZ_20dB_11DUs_001.root"
     fname = fpath.split('/')[-1]
     date = fname.split('_')[1] + '_' + fname.split('_')[2]
     year = date[0:4]
     month = date[4:6]
-    # RUN = fname.split('_')[3]
-    # RUN_part = fname.split('-')[-1]
 
+    # CHANGE THE PATH TO YOUR OUTPUT DIRECTORY
     out_path = "/sps/grand/jlavoisier/output/data_treatment/" + year + '/' + month + '/' + fname + '/'
 
     os.makedirs(out_path, exist_ok=True)
@@ -91,10 +84,8 @@ def extract_UD(fpath) :
     index_UD = []
     t = np.linspace(0, 2048e-9, 1024)
 
-    # Liste qui va accueillir les indices des DU activés par un signal
     n = file_GP13_UD.tadc.get_number_of_entries()
-    # nombre de DU comptés dans le fichier
-    print("Nombre d'entrées : ", n)
+    print("Number of entries : ", n)
 
     full_list_id = np.array([], dtype = np.int32)
 
@@ -103,9 +94,7 @@ def extract_UD(fpath) :
         full_list_id = np.append(full_list_id, file_GP13_UD.tadc.du_id)
         full_list_id = np.unique(full_list_id)
         if np.all(file_GP13_UD.tadc.trigger_pattern_10s) == False:
-            # Les monitoring data sont activés toutes les 10 s, donc on les exclut ici
             index_UD.append(i)
-            # On rajoute l'indice du DU s'il n'est pas marqué comme MD
 
     # print(len(index_UD))
     n_UD = len(index_UD)
@@ -115,17 +104,13 @@ def extract_UD(fpath) :
     list_du_nanoseconds = np.zeros(n_UD, dtype=np.int64)
     list_du_seconds = np.zeros(n_UD, dtype=np.int64)
     list_traces = np.zeros((n_UD, 4, 1024), dtype=int)
-    # 4 pour les 4 channels
     list_lat = np.zeros(n_UD, float)
     list_lon = np.zeros(n_UD, float)
     list_alt = np.zeros(n_UD, float)
-    # position de chaque DU
-    # plt.figure(figsize=(12, 4))
     _list_traces = np.zeros((4, 1024), dtype=int)
     for i, k in enumerate(index_UD):
         file_GP13_UD.tadc.get_entry(k)
         file_GP13_UD.trawvoltage.get_entry(k)
-        # sortie des infos de chaque event : chaque appel au trawvoltage sera donc celui du DU k
         _list_du_n = len(file_GP13_UD.tadc.du_id)
         _list_du_id = file_GP13_UD.tadc.du_id[0]
 
@@ -139,7 +124,6 @@ def extract_UD(fpath) :
         
         _list_du_nanoseconds = file_GP13_UD.tadc.du_nanoseconds[0] + peaktime
         _list_du_seconds = file_GP13_UD.tadc.du_seconds[0]
-        # (pourquoi tout en 0 ?) -> tout est gardé dans des tableaux d'un élément
         _t_len = len(file_GP13_UD.tadc.trace_ch[0][1])
         if _t_len != 1024:
             # File is corrupted, exit
@@ -160,11 +144,6 @@ def extract_UD(fpath) :
         list_lon[i] = _list_lon
         list_alt[i] = _list_alt
 
-    # print("Liste des DU disponibles : ", full_list_id)
-    # print("Liste des DU avec signaux : ", np.unique(list_du_id, return_counts=True))
-    # print("Signaux reçus : ", len(list_du_id))
-    # # print("Nombre de DU à prendre en compte pour une coincidence ?")
-    # # nDU = int(input())
     nDU = 5
     
     # Sort the time
@@ -190,8 +169,6 @@ def extract_UD(fpath) :
             with open(f"{out_path}/DU_id.txt", 'w') as f_duid:
               for t in list_trigger_time:
                   # Coincidence timewindow
-                  # on regarde dans la liste des instants où on trouve des coincidences quels instants sont vérifiés
-                  # pourquoi utiliser la sorted ?
                   mask_time_coincidence = (np.abs(safe_substraction(list_time0_sorted, t)) <= (timewindow_ns / 1e9))
                   # print(t, np.sum(mask_time_coincidence))
                   for i, du_id in enumerate(list_du_id_sorted[mask_time_coincidence]):
@@ -206,12 +183,8 @@ def extract_UD(fpath) :
                           channel = 'X'
                           i_channel = 1
                       index_peak = np.argmax(list_traces[mask_time0_sort][mask_time_coincidence,i_channel,:][i])
-                      time_peak = index_peak * 2 # ns
-                      # Use ChY as the peak amplitude
-                      # prends le pic sur la position du max en channel 0 mais au channel Y
+                      # Use Triggered channel as the peak amplitude
                       amp_peak = list_traces[mask_time0_sort][mask_time_coincidence,i_channel,:][i][index_peak]
-                      # amp_peak = 1
-                      # f.write(f"{n} {i_event} {second_with_nano[du_mask][mask_time_coincidence][i]:.9f} {amp_peak}\n") # LineNumber, EventID, TriggerTime, PeakAmplitude
                       # Use the first triggered DU as the time origin
                       f.write(f"{n_UD} {i_event} {list_time0_sorted[mask_time_coincidence][i]:.9f} {amp_peak}\n") # LineNumber, EventID, TriggerTime, PeakAmplitude
                       # Coordinates in meter
@@ -221,7 +194,6 @@ def extract_UD(fpath) :
                                         list_alt[mask_time0_sort][mask_time_coincidence][i],
                                         str(date)[:10])
                       f_coord.write(f"{n_UD} {gcs.x[0]} {gcs.y[0]} {gcs.z[0]}\n")
-                      # écrit dans un fichier DU_id les id des DU qui sont dans la coincidence
                       f_duid.write(f"{channel} {list_du_id[mask_time0_sort][mask_time_coincidence][i]} {ref_sec} {ref_nanosec} {index_UD[mask_time0_sort][mask_time_coincidence][i]} {0}\n")
                       n_UD += 1
                   i_event += 1
