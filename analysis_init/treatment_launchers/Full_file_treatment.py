@@ -12,6 +12,7 @@ fpath = sys.argv[1]
 # CHANGE THIS PATH TO YOUR OWN OUTPUT DIRECTORY
 output_repertory = "/sps/grand/jlavoisier/output/data_treatment"
 
+
 if "CD" in fpath :
     print("CD file detected, running Extract_CD.py ...")
     extract_CD(fpath)

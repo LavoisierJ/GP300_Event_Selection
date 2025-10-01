@@ -9,6 +9,8 @@ import datetime
 
 from basics.imported_fcts import get_DU_coord, coord_DAQ
 
+# CHANGE THE PATH TO YOUR OUTPUT DIRECTORY
+out_dir = "/sps/grand/jlavoisier/output/data_treatment/"
 
 coord_origin = coord_DAQ
 
@@ -76,8 +78,7 @@ def extract_UD(fpath) :
     year = date[0:4]
     month = date[4:6]
 
-    # CHANGE THE PATH TO YOUR OUTPUT DIRECTORY
-    out_path = "/sps/grand/jlavoisier/output/data_treatment/" + year + '/' + month + '/' + fname + '/'
+    out_path = out_dir + year + '/' + month + '/' + fname + '/'
 
     os.makedirs(out_path, exist_ok=True)
     file_GP13_UD = rt.DataFile(fpath)

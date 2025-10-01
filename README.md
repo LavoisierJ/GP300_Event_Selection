@@ -46,6 +46,6 @@ Those programs are built to automaticaly apply the different steps to a file, or
 ### What to change
 
 You will have to change some outputs paths in the files. It includes:
-- `Extract_UD.py`, line 80
-- `Extract_CD.py`, line 34
-- `Event_plots.py`, line 78
+- `Extract_UD.py`, line 13
+- `Extract_CD.py`, line 20
+- `Event_plots.py`, line 12

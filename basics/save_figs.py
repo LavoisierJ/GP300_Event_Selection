@@ -181,7 +181,7 @@ def trace_zoom(save_path,
                     list_traces[j][2]/1000, 
                     label=f"Channel Z")
 
-        ax[j].set_xlim(0.2, 1)
+        ax[j].set_xlim(0, 0.8)
         ax[j].sharex(ax[0])
         ax[j].title.set_text(f'DU {list_du_id[j]:.0f}')
         ax[j].set_ylabel("Voltage (mV)")

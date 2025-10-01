@@ -16,4 +16,4 @@ pol_cut = 0.25 # maximal value of the scalar product between B_geo and the
 
 # Delay plots SWF
 chi2_SWF_apply = True
-chi2_max_cut = 1e4 # maximal value of chi2 for the SWF reconstruction
+chi2_max_cut = 1e3 # maximal value of chi2 for the SWF reconstruction

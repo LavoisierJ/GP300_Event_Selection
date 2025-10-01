@@ -8,6 +8,9 @@ import os.path
 from basics.save_figs import direction_arrival, polar_distrib, trace_freq, trace_zoom, footprint, delay_plots_SWF
 import basics.cut_parameters as cut_params
 
+# CHANGE THE PATH TO YOUR ANTENNA COORDINATES
+ant_dir = '/sps/grand/jlavoisier/output/data_treatment'
+
 
 cuts_applied = np.array([cut_params.zenith_apply, cut_params.cluster_apply, cut_params.polarization_apply, cut_params.chi2_SWF_apply])
 cuts_applied_str = ['Zenith cut', 'Clustering cut', 'Polarization cut', 'Chi2 cut SWF']
@@ -29,9 +32,9 @@ def plots_event(fpath) :
     # RUN_part = fname.split('_')[4]
     print(fname)
 
-    try :
-        list_outliers = np.loadtxt(f'{fpath}/List_events_passing_all_cuts.txt', dtype='str')
-    except :
+    list_outliers = np.loadtxt(f'{fpath}/List_events_passing_all_cuts.txt', dtype='str')
+   
+    if list_outliers.size == 0 :
         print("No outliers detected, aborting ...")
         sys.exit()
     
@@ -139,8 +142,8 @@ def plots_event(fpath) :
 
         # ------ Footprint
         
-        # CHANGE THE PATH TO YOUR ANTENNA COORDINATES
-        list_antennas_xyz = np.loadtxt(f'/sps/grand/jlavoisier/output/GP13_T3_offline/{year}/{month}/list_antennas_GP80_xyz_origin_DAQ_{year}{month}.txt')
+        
+        list_antennas_xyz = np.loadtxt(f'{ant_dir}/{year}/{month}/list_antennas_GP80_xyz_origin_DAQ_{year}{month}.txt')
 
         footprint(out_fig_path,
                   root_index,

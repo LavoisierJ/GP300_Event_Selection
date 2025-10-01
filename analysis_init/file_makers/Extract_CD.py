@@ -16,6 +16,10 @@ import datetime
 from grand import ECEF, Geodetic, GRANDCS, LTP
 from basics.imported_fcts import get_DU_coord
 
+# CHANGE THE PATH TO YOUR OUTPUT DIRECTORY
+out_dir = "/sps/grand/jlavoisier/output/data_treatment/"
+
+
 coord_1078 = Geodetic(latitude=40.99368437530295, longitude=93.95411072589444, height=1205.9284000000027)
 coord_DAQ = Geodetic(latitude=40.99434, longitude=93.94177, height=1262)
 
@@ -30,8 +34,7 @@ def extract_CD(fpath) :
     # RUN = fname.split('_')[3]
     # RUN_part = fname.split('-')[-1]
 
-    # CHANGE THE OUTPUT PATH ACCORDING TO YOUR NEEDS
-    out_path = "/sps/grand/jlavoisier/output/data_treatment/" + year + '/' + month + '/' + fname + '/'
+    out_path = out_dir + year + '/' + month + '/' + fname + '/'
 
     file_GP65_CD = rt.DataFile(fpath)
 
